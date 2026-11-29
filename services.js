@@ -12,12 +12,32 @@ window.HelpFlowService = (() => {
   function saveTickets(items) { db.save('tickets', items); }
   const isRemote = () => api?.isConfigured();
   async function syncRemote() { if (!isRemote()) return { tickets: getTickets(), assets: getAssets() }; const [tickets, assets] = await Promise.all([api.readTickets(), api.readAssets()]); if (!Array.isArray(tickets) || !Array.isArray(assets)) throw new Error('O servidor retornou dados inválidos.'); const normalizedTickets = tickets.map(normalizeTicket); const normalizedAssets = assets.map((asset) => ({ ...asset, patrimony: asset.patrimony || asset.assetTag || '' })); saveTickets(normalizedTickets); db.save('assets', normalizedAssets); return { tickets: normalizedTickets, assets: normalizedAssets }; }
-  async function createTicket(data) { const input = ticketInput(data); const ticket = { id: db.nextId('ticket', 'HF'), ...input, createdAt: now(), updatedAt: now() }; if (isRemote()) await api.createTicket(ticket); const items = getTickets(); items.unshift(ticket); saveTickets(items); history('Chamado', ticket.id, 'Chamado criado', ticket.title); return ticket; }
+  async function createTicket(data) {
+    const input = ticketInput(data);
+    if (isRemote()) {
+      const remoteTickets = await api.readTickets();
+      if (!Array.isArray(remoteTickets)) throw new Error('Não foi possível atualizar os chamados antes do cadastro.');
+      saveTickets(remoteTickets.map(normalizeTicket));
+    }
+    const ticket = { id: db.nextId('ticket', 'HF'), ...input, createdAt: now(), updatedAt: now() };
+    if (isRemote()) await api.createTicket(ticket);
+    const items = getTickets(); items.unshift(ticket); saveTickets(items); history('Chamado', ticket.id, 'Chamado criado', ticket.title); return ticket;
+  }
   async function updateTicket(id, data) { const items = getTickets(); const index = items.findIndex((item) => item.id === id); if (index < 0) throw new Error('Chamado não encontrado.'); const previous = items[index]; const next = { ...previous, ...ticketInput(data), updatedAt: now() }; if (isRemote()) await api.updateTicket(next); items[index] = next; saveTickets(items); history('Chamado', id, 'Chamado atualizado', next.title); if (previous.status !== next.status) history('Chamado', id, 'Status alterado', `${previous.status} → ${next.status}`); return next; }
   async function deleteTicket(id) { const ticket = getTickets().find((item) => item.id === id); if (!ticket) throw new Error('Chamado não encontrado.'); if (isRemote()) await api.deleteTicket(id); saveTickets(getTickets().filter((item) => item.id !== id)); history('Chamado', id, 'Chamado excluído', ticket.title); }
   const assetInput = (data) => { ['name', 'type', 'patrimony', 'department', 'responsible', 'status'].forEach((key) => required(data[key], ({ name: 'Nome', type: 'Tipo', patrimony: 'Patrimônio', department: 'Departamento', responsible: 'Responsável', status: 'Status' })[key])); return { name: data.name.trim(), type: data.type, patrimony: data.patrimony.trim(), brand: data.brand.trim(), model: data.model.trim(), department: data.department.trim(), responsible: data.responsible.trim(), status: data.status }; };
   function getAssets() { return db.list('assets'); }
-  async function createAsset(data) { const input = assetInput(data); const asset = { id: db.nextId('asset', 'EQ'), ...input, createdAt: now(), updatedAt: now() }; if (isRemote()) await api.createAsset(asset); const items = getAssets(); items.unshift(asset); db.save('assets', items); history('Equipamento', asset.id, 'Equipamento cadastrado', asset.name); return asset; }
+  async function createAsset(data) {
+    const input = assetInput(data);
+    if (isRemote()) {
+      const remoteAssets = await api.readAssets();
+      if (!Array.isArray(remoteAssets)) throw new Error('Não foi possível atualizar os equipamentos antes do cadastro.');
+      db.save('assets', remoteAssets.map((asset) => ({ ...asset, patrimony: asset.patrimony || asset.assetTag || '' })));
+    }
+    const asset = { id: db.nextId('asset', 'EQ'), ...input, createdAt: now(), updatedAt: now() };
+    if (isRemote()) await api.createAsset(asset);
+    const items = getAssets(); items.unshift(asset); db.save('assets', items); history('Equipamento', asset.id, 'Equipamento cadastrado', asset.name); return asset;
+  }
   async function updateAsset(id, data) { const items = getAssets(); const index = items.findIndex((item) => item.id === id); if (index < 0) throw new Error('Equipamento não encontrado.'); const asset = { ...items[index], ...assetInput(data), updatedAt: now() }; if (isRemote()) await api.updateAsset(asset); items[index] = asset; db.save('assets', items); history('Equipamento', id, 'Equipamento atualizado', asset.name); return asset; }
   async function deleteAsset(id) { const asset = getAssets().find((item) => item.id === id); if (!asset) throw new Error('Equipamento não encontrado.'); if (isRemote()) await api.deleteAsset(id); db.save('assets', getAssets().filter((item) => item.id !== id)); const tickets = getTickets().map((ticket) => ticket.equipmentId === id ? { ...ticket, equipmentId: '', updatedAt: now() } : ticket); saveTickets(tickets); history('Equipamento', id, 'Equipamento excluído', asset.name); }
   function sla(ticket) { const hours = SLA_HOURS[ticket.priority] || 24; const deadline = new Date(new Date(ticket.createdAt).getTime() + hours * 3600000); if (['Concluído', 'Cancelado'].includes(ticket.status)) return { hours, deadline, state: 'closed', label: 'Encerrado' }; const remaining = deadline - new Date(); const state = remaining < 0 ? 'late' : remaining <= hours * 3600000 * .25 ? 'near' : 'within'; return { hours, deadline, state, label: state === 'late' ? 'Atrasado' : state === 'near' ? 'Próximo do vencimento' : 'Dentro do prazo' }; }

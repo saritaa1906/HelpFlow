@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: helpflow-gestao-ti
+    runtime: node
+    plan: free
+    buildCommand: npm run check
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HELPFLOW_ADMIN_PASSWORD
+        sync: false
+      - key: HELPFLOW_SESSION_SECRET
+        sync: false
+      - key: HELPFLOW_WEBHOOK_TICKETS
+        sync: false
+      - key: HELPFLOW_WEBHOOK_ASSETS
+        sync: false

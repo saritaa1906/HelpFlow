@@ -15,7 +15,7 @@ O navegador nunca chama um webhook Make diretamente. O servidor HelpFlow autenti
 1. Copie `.env.example` para `.env` e não publique esse arquivo.
 2. Defina uma senha forte em `HELPFLOW_ADMIN_PASSWORD`.
 3. Gere um segredo aleatório longo para `HELPFLOW_SESSION_SECRET`.
-4. Preencha as oito variáveis `HELPFLOW_WEBHOOK_*` com as URLs reais copiadas do Make.
+4. Preencha as duas variáveis `HELPFLOW_WEBHOOK_TICKETS` e `HELPFLOW_WEBHOOK_ASSETS` com as URLs reais copiadas dos cenários consolidados no Make.
 5. Carregue as variáveis no ambiente do processo. O servidor não lê `.env` automaticamente e não depende de bibliotecas externas.
 6. Execute `npm start` e abra `http://localhost:8080`.
 7. Em **Configurações**, informe a senha e use **Sincronizar**.
@@ -48,7 +48,7 @@ Para testar apenas o modo local, use um servidor estático; o arquivo público `
 
 ## Publicação
 
-Hospede o projeto em um serviço capaz de executar Node.js, configure as variáveis no painel privado e use `NODE_ENV=production`. Configure `HELPFLOW_ALLOWED_ORIGINS` com o endereço HTTPS final. Não grave segredos no Git, HTML, `config.js`, `runtime-config.js` ou Service Worker.
+Hospede o projeto em um serviço capaz de executar Node.js, configure as variáveis no painel privado e use `NODE_ENV=production`. O arquivo `render.yaml` já prepara o HelpFlow para uma implantação como Web Service no Render. Como a interface e a API são servidas pelo mesmo endereço, nenhuma origem adicional é necessária; configure `HELPFLOW_ALLOWED_ORIGINS` apenas se outro domínio também for autorizado. Não grave segredos no Git, HTML, `config.js`, `runtime-config.js` ou Service Worker.
 
 O plano Make usado no projeto permite somente dois cenários ativos simultaneamente. O HelpFlow já foi consolidado em `TICKETS-CRUD` e `ASSETS-CRUD`; configure `HELPFLOW_WEBHOOK_TICKETS` e `HELPFLOW_WEBHOOK_ASSETS` no ambiente privado. O servidor adiciona automaticamente `action: create`, `read`, `update` ou `delete` a cada solicitação.
 

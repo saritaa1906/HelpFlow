@@ -14,7 +14,7 @@ O intermediário seguro já faz parte do projeto. Copie `.env.example` para `.en
 
 ## Link público
 
-O protótipo PWA público está disponível em [HelpFlow — Gestão Inteligente de Chamados de TI](https://helpflow-gestao-ti-20261128.optimistictide4.chatgpt.site). Ele usa HTTPS e foi publicado em modo local demonstrativo: os dados ficam no navegador do visitante. A integração Make/Google Sheets não foi incluída nessa publicação pública porque os webhooks e segredos devem permanecer apenas no intermediário seguro.
+O HelpFlow público está disponível em [HelpFlow — Gestão Inteligente de Chamados de TI](https://helpflow-gestao-ti-517s.onrender.com). Ele usa HTTPS e é servido pelo intermediário Node.js, que mantém os webhooks Make privados e sincroniza os dados com o Google Sheets após autenticação.
 
 ## Funcionalidades
 

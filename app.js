@@ -1025,6 +1025,27 @@
     }
   }
 
+  function demoAccessDialog() {
+    let dialog = $('demoAccessDialog');
+    if (dialog) return dialog;
+
+    dialog = document.createElement('dialog');
+    dialog.id = 'demoAccessDialog';
+    dialog.innerHTML = '<span class="dialog-icon" style="background:#7c5cfc22;color:#c4b5fd">↯</span><p class="eyebrow">ACESSO DE DEMONSTRAÇÃO</p><h2>Conecte ao Google Sheets</h2><p>Para testar o CRUD com dados reais, informe a senha de demonstração indicada no relatório de entrega.</p><div class="dialog-actions"><button class="button primary" type="button">Ir para configurações</button></div>';
+    document.body.append(dialog);
+    dialog.querySelector('button').onclick = () => {
+      dialog.close();
+      showView('settings');
+      $('integrationPassword').focus();
+    };
+    return dialog;
+  }
+
+  function showDemoAccess() {
+    const dialog = demoAccessDialog();
+    if (!dialog.open) dialog.showModal();
+  }
+
   async function syncRemote() {
     try {
       await service.syncRemote();
@@ -1121,14 +1142,18 @@
     try {
       const state = await api.session();
 
-      setIntegrationUi(Boolean(state?.authenticated));
+      const authenticated = Boolean(state?.authenticated);
+      setIntegrationUi(authenticated);
 
-      if (state?.authenticated) {
+      if (authenticated) {
         await syncRemote();
+      } else {
+        showDemoAccess();
       }
 
     } catch (_) {
       setIntegrationUi(false);
+      showDemoAccess();
     }
   }
 

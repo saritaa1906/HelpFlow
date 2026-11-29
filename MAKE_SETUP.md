@@ -51,8 +51,6 @@ Use datas em ISO 8601, por exemplo `2026-11-27T18:30:00.000Z`. O campo `active` 
 
 O uso atual é composto por apenas dois cenários. Cada um usa **Webhooks > Custom webhook**, um roteador por `action`, módulos do **Google Sheets** e **Webhooks > Webhook response** com `Content-Type: application/json`.
 
-| Cenário | Entrada | Ação Google Sheets | Resposta esperada |
-| --- | --- | --- | --- |
 | Cenário | Valores de `action` | Ação Google Sheets | Resposta esperada |
 | --- | --- | --- | --- |
 | TICKETS-CRUD | `create`, `read`, `update`, `delete` | CRUD na aba `CHAMADOS` | `201`, array `200`, sucesso `200` ou `404` |
