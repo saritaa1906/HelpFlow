@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "HelpFlow — Gestão Inteligente de Chamados de TI",
+  "short_name": "HelpFlow",
+  "description": "Gestão inteligente de chamados e ativos de TI.",
+  "lang": "pt-BR",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/helpflow-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/helpflow-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

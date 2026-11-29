@@ -1,0 +1,25 @@
+# Variáveis de ambiente e credenciais
+.env
+.env.*
+!.env.example
+
+# Dependências
+node_modules/
+
+# Logs
+*.log
+
+# Testes
+coverage/
+
+# Arquivos de compilação
+dist/
+build/
+
+# Hospedagem
+.vercel/
+.netlify/
+
+# Arquivos do sistema
+.DS_Store
+Thumbs.db

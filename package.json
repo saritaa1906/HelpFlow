@@ -1,0 +1,14 @@
+{
+  "name": "helpflow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HelpFlow - Gestão Inteligente de Chamados de TI",
+  "scripts": {
+    "start": "node server/server.js",
+    "test": "node --test server.test.js",
+    "check": "node --check app.js && node --check api.js && node --check config.js && node --check data.js && node --check services.js && node --check sw.js && node --check server/server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
